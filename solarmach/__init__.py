@@ -296,86 +296,6 @@ def backmapping(body_pos, reference_long=None, target_solar_radius=1, vsw=400, *
     return sep, alpha.to(u.deg).value
 
 
-# def backmapping_old(body_pos, reference_long=None, target_solar_radius=1, vsw=400, **kwargs):
-#     """
-#     Determine the longitudinal separation angle of a given body and a given reference longitude
-
-#     Parameters
-#     ----------
-#     body_pos : astropy.coordinates.sky_coordinate.SkyCoord
-#         coordinates of the body
-#     reference_long: float
-#         Longitude of reference point at Sun to which we determine the longitudinal separation
-#     target_solar_radius: float
-#         Target solar radius to which to be backmapped. 0 corresponds to Sun's center, 1 to 1 solar radius, and e.g. 2.5 to the source surface.
-#     vsw: float
-#             solar wind speed (km/s) used to determine the position of the magnetic footpoint of the body. Default is 400.
-
-#     Returns
-#     -------
-#         sep: float
-#             longitudinal separation of body magnetic footpoint and reference longitude in degrees
-#         alpha: float
-#             backmapping angle
-#     """
-#     if 'diff_rot' in kwargs.keys():
-#         diff_rot = kwargs['diff_rot']
-#     else:
-#         diff_rot = True
-
-#     pos = body_pos
-#     lon = pos.lon.value
-#     lat = pos.lat.value
-#     # dist = pos.radius.value
-#     radius = pos.radius
-
-#     # take into account solar differential rotation wrt. latitude
-#     omega = solar_diff_rot_old(lat, diff_rot=diff_rot)
-#     # old:
-#     # omega = math.radians(360. / (25.38 * 24 * 60 * 60))  # rot-angle in rad/sec, sidereal period
-
-#     # tt = dist * AU / vsw
-#     # alpha = math.degrees(omega * tt)
-#     alpha = math.degrees(omega * (radius-target_solar_radius*aconst.R_sun).to(u.km).value / vsw * np.cos(np.deg2rad(lat)))
-#     # alpha = math.degrees((-1)*backmapping_angle(target_solar_radius*aconst.R_sun.to(u.km).value, radius.to(u.km).value, lat, vsw))
-
-#     # diff = math.degrees(target_solar_radius*aconst.R_sun.to(u.km).value * omega / vsw * np.log(radius.to(u.km).value/(target_solar_radius*aconst.R_sun).to(u.km).value))
-
-#     if reference_long is not None:
-#         sep = (lon + alpha) - reference_long
-#         if sep > 180.:
-#             sep = sep - 360
-
-#         if sep < -180.:
-#             sep = 360 - abs(sep)
-#     else:
-#         sep = np.nan
-
-#     return sep, alpha
-
-
-# def solar_diff_rot_old(lat, **kwargs):
-#     """
-#     Calculate solar differential rotation wrt. latitude,
-#     based on rLSQ method of Beljan et al. (2017),
-#     doi: 10.1051/0004-6361/201731047
-
-#     Parameters
-#     ----------
-#     lat : number (int, flotat)
-#         Heliographic latitude in degrees
-
-#     Returns
-#     -------
-#     numpy.float64
-#         Solar angular rotation in rad/sec
-#     """
-#     if 'diff_rot' in kwargs.keys():
-#         if kwargs['diff_rot'] is False:
-#             lat = 0
-#     return np.radians((14.50-2.87*np.sin(np.deg2rad(lat))**2)/(24*60*60))  # (14.50-2.87*np.sin(np.deg2rad(lat))**2) defines degrees/day
-
-
 def solar_diff_rot(lat, **kwargs):
     """
     Calculate the solar differential rotation rate at a given latitude.
@@ -396,29 +316,6 @@ def solar_diff_rot(lat, **kwargs):
         if kwargs['diff_rot'] is False:
             lat = 0*u.deg
     return (14.50-2.87*np.sin(lat)**2)*u.deg/(24*60*60*u.s)  # (14.50-2.87*np.sin(np.deg2rad(lat))**2) defines degrees/day
-
-
-# def backmapping_angle_old(distance, r, lat, vsw, **kwargs):
-#     """
-#     Calculates phi(r)-phi_0 as defined in Eq. (1) of https://doi.org/10.3389/fspas.2022.1058810
-
-#     vsw = [km/s]
-#     distance = [AU]
-#     r = [AU]
-#     lat = [deg]
-#     omega = [rad/s]
-
-#     returns [rad]
-#     """
-#     if 'diff_rot' in kwargs.keys():
-#         diff_rot = kwargs['diff_rot']
-#     else:
-#         diff_rot = True
-#     #
-#     omega = solar_diff_rot_old(lat, diff_rot=diff_rot)
-#     # AU = const.au / 1000  # km
-#     # return omega / (vsw / AU) * (distance - r) * np.cos(np.deg2rad(lat))
-#     return omega / (vsw * 1000) * (distance - r)*const.au * np.cos(np.deg2rad(lat))
 
 
 def backmapping_angle(distance, r, lat, vsw, **kwargs):
@@ -2122,12 +2019,6 @@ class SolarMACH():
             body_long = pos.lon.value
             body_lat = pos.lat.value
 
-            # take into account solar differential rotation wrt. latitude
-            # omega = solar_diff_rot_old(body_lat, diff_rot=self.diff_rot)
-
-            # TODO: np.cos(np.deg2rad(body_lat) correct????
-            # alpha_body = np.deg2rad(body_long) + omega / (body_vsw / AU) * (dist_body - r_array) * np.cos(np.deg2rad(body_lat))
-            # alpha_body = np.deg2rad(body_long) + omega / (body_vsw / R_sun.to(u.km).value) * (dist_body - r_array) * np.cos(np.deg2rad(body_lat))
             alpha_body = (body_long*u.deg + backmapping_angle(dist_body*u.R_sun, r_array*u.R_sun, body_lat*u.deg, body_vsw*u.km/u.s, diff_rot=self.diff_rot)).to(u.rad).value
 
             if plot_spirals:
@@ -2513,11 +2404,6 @@ class SolarMACH():
             body_long = pos.lon.value
             body_lat = pos.lat.value
 
-            # take into account solar differential rotation wrt. latitude
-            # omega = solar_diff_rot_old(body_lat, diff_rot=self.diff_rot)
-
-            # TODO: np.cos(np.deg2rad(body_lat) correct????
-            # alpha_body = np.deg2rad(body_long) + omega / (body_vsw / AU) * (dist_body - r_array) * np.cos(np.deg2rad(body_lat))
             alpha_body = (body_long*u.deg + backmapping_angle(dist_body*u.AU, r_array*u.AU, body_lat*u.deg, body_vsw*u.km/u.s, diff_rot=self.diff_rot)).to(u.rad).value
 
             if plot_spirals:
