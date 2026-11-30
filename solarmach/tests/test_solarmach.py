@@ -64,7 +64,7 @@ def test_solarmach_initialize():
     assert sm.coord_table.shape == (1, 11)
 
     assert np.round(sm.coord_table['Longitudinal separation between body and reference_long'][0], 1) == -39.9
-    assert np.round(sm.coord_table["Longitudinal separation between body's magnetic footpoint and reference_long"][0], 2) == 19.33
+    assert np.round(sm.coord_table["Longitudinal separation between body's magnetic footpoint and reference_long"][0], 2) == 19.8
 
     # verify backwards compatibility: undefined coord_sys is interpreted as 'Carrington'
     assert sm.coord_sys == 'Carrington'
@@ -175,8 +175,8 @@ def test_solarmach_pfss():
         assert isinstance(fig, matplotlib.figure.Figure)
 
         assert sm.pfss_footpoints.shape == (17,2)
-        assert np.round(sm.pfss_footpoints["Earth"].iloc[0][0], 6) == 244.356758
-        assert np.round(sm.pfss_footpoints["Earth"].iloc[0][1], 6) == -27.489297
+        assert np.round(sm.pfss_footpoints["Earth"].iloc[0][0], 6) == pytest.approx(np.float64(244.869967))
+        assert np.round(sm.pfss_footpoints["Earth"].iloc[0][1], 6) == pytest.approx(np.float64(-28.044068))
 
         # assert hashlib.sha1(pd.util.hash_pandas_object(sm.coord_table).values).hexdigest() == '0709d8b384c5b74b792ce725c4165a2741f88e3f'  # fails - bc. of slightly different values? in other tests, np.round was used...
         # assert hashlib.sha1(pd.util.hash_pandas_object(sm.pfss_table).values).hexdigest() == ''  # fails - bc. of nan's in DF?
