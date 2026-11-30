@@ -425,7 +425,9 @@ def backmapping_angle(distance, r, lat, vsw, **kwargs):
     """
     Calculates the backmapping angle phi(r) - phi_0.
 
-    This function computes the backmapping angle as defined in Eq. (1) of https://doi.org/10.3389/fspas.2022.1058810.
+    This function computes the backmapping angle based on Eq. (1) of https://doi.org/10.3389/fspas.2022.1058810. 
+    
+    Note that the equation in the paper contains an erroneous term "cos(lat)", which has been removed in November 2026 with solarmach 0.6.0!
 
     Parameters
     ----------
@@ -454,7 +456,7 @@ def backmapping_angle(distance, r, lat, vsw, **kwargs):
     omega = solar_diff_rot(lat, diff_rot=diff_rot)
     # AU = const.au / 1000  # km
     # return omega / (vsw / AU) * (distance - r) * np.cos(np.deg2rad(lat))
-    return (omega / vsw * (distance - r) * np.cos(lat)).to(u.rad)
+    return (omega / vsw * (distance - r)).to(u.rad)
 
 
 class SolarMACH():
